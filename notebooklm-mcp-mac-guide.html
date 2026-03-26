@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NotebookLM MCP — Mac Setup Guide สำหรับบุคลากรทางการแพทย์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ── Claude CI Color Palette ─────────────────────────────── */
+  :root {
+    --bg:        #F9F6F1;          /* warm off-white — Claude page bg */
+    --surface:   #FFFFFF;          /* card/panel white */
+    --surface2:  #F2EDE6;          /* slightly warm gray — subtle bg */
+    --border:    #DDD5C8;          /* warm light border */
+    --accent:    #C96442;          /* Claude coral/terracotta primary */
+    --accent-dk: #A8492A;          /* darker accent for hover */
+    --accent2:   #7C6F5A;          /* warm brown-gray secondary */
+    --green:     #2A7A4F;          /* deep green */
+    --green-bg:  #EAF5EE;          /* green tint bg */
+    --yellow:    #92600A;          /* amber warning text */
+    --yellow-bg: #FEF3E0;          /* amber tint bg */
+    --red:       #B83232;          /* red error */
+    --red-bg:    #FDF0F0;          /* red tint bg */
+    --text:      #1C1410;          /* near-black warm */
+    --text-sec:  #4A3F35;          /* secondary body text */
+    --muted:     #8A7860;          /* muted warm gray */
+    --code-bg:   #28211A;          /* dark warm for code blocks */
+    --code-border: #3D3028;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Hero ───────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(160deg, #3D2A1A 0%, #5C3A22 40%, #3D2A1A 100%);
+    border-bottom: 1px solid #2A1A0E;
+    padding: 60px 24px 52px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 340px;
+    background: radial-gradient(ellipse, rgba(201,100,66,0.3) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(201,100,66,0.2);
+    border: 1px solid rgba(201,100,66,0.5);
+    color: #F0A882;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 16px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 5vw, 44px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 14px;
+    color: #FAF0E8;
+  }
+  .hero p {
+    color: #C8A88A;
+    font-size: 15px;
+    max-width: 520px;
+    margin: 0 auto 24px;
+    line-height: 1.75;
+    font-weight: 400;
+  }
+  .platform-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: #C8A88A;
+  }
+  .platform-badge span { color: #FAF0E8; font-weight: 600; }
+
+  /* ── Analogy / Intro box ────────────────────────────────── */
+  .analogy-intro {
+    max-width: 720px;
+    margin: 32px auto 0;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 20px 24px;
+    text-align: left;
+  }
+  .analogy-intro h3 {
+    font-size: 11px;
+    font-weight: 700;
+    color: #F0A882;
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .analogy-intro p {
+    font-size: 14px;
+    color: #D4B090;
+    line-height: 1.75;
+    margin: 0;
+  }
+  .analogy-intro p + p { margin-top: 8px; }
+
+  /* ── Warning box ────────────────────────────────────────── */
+  .warning-box {
+    max-width: 720px;
+    margin: 16px auto 0;
+    background: rgba(146,96,10,0.12);
+    border: 1px solid rgba(146,96,10,0.35);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .warning-box .icon { font-size: 18px; margin-top: 2px; flex-shrink: 0; }
+  .warning-box p { font-size: 13.5px; color: #C89030; line-height: 1.7; }
+  .warning-box strong { color: #E8A840; }
+
+  /* ── Main container ─────────────────────────────────────── */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Section labels ─────────────────────────────────────── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Step timeline ──────────────────────────────────────── */
+  .step {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 12px;
+  }
+  .step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .step-num {
+    width: 36px; height: 36px;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .step-line {
+    width: 2px;
+    flex: 1;
+    min-height: 20px;
+    background: var(--border);
+    margin: 6px 0 0;
+  }
+  .step-right {
+    flex: 1;
+    padding-bottom: 28px;
+  }
+  .step:last-child .step-line { display: none; }
+
+  .step-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+    line-height: 1.4;
+  }
+  .step-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 400;
+  }
+  .step-desc {
+    color: var(--text-sec);
+    font-size: 14.5px;
+    margin-bottom: 12px;
+    line-height: 1.75;
+  }
+
+  /* ── Plain language box ─────────────────────────────────── */
+  .plain-box {
+    background: var(--green-bg);
+    border: 1px solid #B8DECA;
+    border-left: 3px solid var(--green);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #1E5E3A;
+    margin-bottom: 14px;
+    line-height: 1.7;
+  }
+  .plain-box strong { color: var(--green); }
+  .plain-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+    opacity: 0.7;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  /* ── Code blocks ────────────────────────────────────────── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--code-border);
+    background: rgba(0,0,0,0.15);
+  }
+  .code-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8A7060;
+  }
+  .copy-btn {
+    background: rgba(201,100,66,0.15);
+    border: 1px solid rgba(201,100,66,0.3);
+    color: #F0A882;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: rgba(201,100,66,0.25); }
+  .copy-btn.copied { color: #7ED4A0; border-color: rgba(42,122,79,0.4); background: rgba(42,122,79,0.12); }
+
+  pre {
+    padding: 14px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: #E8CCAA;
+    overflow-x: auto;
+    line-height: 1.65;
+    white-space: pre;
+  }
+  pre .cmd { color: #F0B882; }
+  pre .str { color: #A8D888; }
+  pre .key { color: #F08060; }
+  pre .comment { color: #7A6050; font-style: italic; }
+
+  /* ── Check / success inline badge ──────────────────────── */
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-bg);
+    border: 1px solid #B8DECA;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--green);
+    margin-top: 10px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  /* ── Info box (blue hint) ───────────────────────────────── */
+  .info-box {
+    background: #EEF3FB;
+    border: 1px solid #C0D4EE;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #2A4A7A;
+    margin-top: 10px;
+    line-height: 1.75;
+  }
+  .info-box strong { color: #1A3A6A; }
+
+  /* ── Inline code ────────────────────────────────────────── */
+  code {
+    background: #EDE6DB;
+    color: #8A3820;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid #D8CCBC;
+  }
+
+  .json-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.65;
+  }
+  .json-note span { color: var(--yellow); font-weight: 600; }
+
+  /* ── Expandable details ─────────────────────────────────── */
+  details {
+    background: var(--red-bg);
+    border: 1px solid #EAC0C0;
+    border-radius: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  summary {
+    padding: 9px 14px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: var(--red);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+    font-weight: 500;
+  }
+  summary::before { content: '▶'; font-size: 9px; transition: transform 0.2s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  .details-body {
+    padding: 12px 14px 14px;
+    font-size: 14px;
+    color: #6A3030;
+    line-height: 1.75;
+    border-top: 1px solid #EAC0C0;
+  }
+
+  /* ── Success card ───────────────────────────────────────── */
+  .success-card {
+    background: linear-gradient(135deg, #EAF5EE 0%, #F0EBE4 100%);
+    border: 1px solid #B8DECA;
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    margin-top: 16px;
+  }
+  .success-card .big-icon { font-size: 40px; margin-bottom: 12px; }
+  .success-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 10px;
+  }
+  .success-card p { color: var(--text-sec); font-size: 14.5px; line-height: 1.8; }
+
+  /* ── Divider ────────────────────────────────────────────── */
+  .divider { height: 1px; background: var(--border); margin: 40px 0; }
+
+  /* ── Footer ─────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 2;
+    background: var(--surface2);
+  }
+
+  /* ── Responsive ─────────────────────────────────────────── */
+  @media (max-width: 480px) {
+    .step { gap: 14px; }
+    .step-num { width: 30px; height: 30px; font-size: 12px; }
+    pre { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">Mac Setup Guide · สำหรับบุคลากรทางการแพทย์</div>
+  <h1>เชื่อม NotebookLM<br>เข้ากับ Claude Desktop</h1>
+  <p>คู่มือฉบับภาษาคนทั่วไป ไม่ต้องมีพื้นฐาน IT ก็ทำได้<br>
+  เหมาะสำหรับแพทย์ เภสัชกร พยาบาล และบุคลากรทางการแพทย์</p>
+  <div class="platform-badge">🍎 <span>macOS</span> · Apple Silicon &amp; Intel</div>
+
+  <div class="analogy-intro">
+    <h3>🩺 ทำความเข้าใจก่อนเริ่ม — เราจะทำอะไร?</h3>
+    <p><strong style="color:#d4c5ff">NotebookLM</strong> คือ "สมุดบันทึกอัจฉริยะ" ของ Google — คุณเก็บเอกสาร บทความ หรืองานวิจัยไว้ที่นั่น แล้วถาม AI ได้จากเนื้อหาของคุณเอง ไม่ใช่จากอินเทอร์เน็ตทั่วไป</p>
+    <p><strong style="color:#d4c5ff">การตั้งค่านี้</strong> คือการ "เปิดประตู" ให้ Claude เข้าถึงสมุดบันทึกเหล่านั้นได้โดยตรง เหมือนให้ Claude เป็นผู้ช่วยที่อ่านเอกสารของเราได้ทันที โดยไม่ต้องคัดลอก-วางทุกครั้ง</p>
+  </div>
+
+  <div class="warning-box">
+    <div class="icon">⚠️</div>
+    <p><strong>ข้อควรระวังด้านความปลอดภัย:</strong> เครื่องมือนี้สร้างโดยชุมชนนักพัฒนา ไม่ใช่ผลิตภัณฑ์ทางการของ Google หรือ Anthropic และจำเป็นต้องใช้ข้อมูล login Google ดังนั้น <strong>แนะนำให้สร้าง Google Account ใหม่แยกต่างหาก</strong> สำหรับใช้งานนี้โดยเฉพาะ อย่าใช้บัญชีหลักที่มีข้อมูลสำคัญ</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="section-label">ส่วนที่ 1 — ติดตั้งเครื่องมือที่จำเป็น</div>
+
+  <!-- Step 1 -->
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num">1</div>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-right">
+      <div class="step-title">📂 เปิดโปรแกรม Terminal</div>
+      <div class="step-subtitle">หน้าต่างรับคำสั่งของ Mac</div>
+
+      <div class="plain-box">
+        <span class="plain-label">💬 Terminal คืออะไร?</span>
+        Terminal คือโปรแกรมที่ให้คุณ "พิมพ์คำสั่ง" เพื่อสั่งให้คอมพิวเตอร์ทำงาน คล้ายกับ Google แต่แทนที่จะค้นหาเว็บ มันจะสั่งงานเครื่อง Mac โดยตรง — ไม่ต้องกลัว เราแค่ copy-paste คำสั่งสำเร็จรูปลงไปเท่านั้นเอง
+      </div>
+
+      <div class="step-desc">วิธีเปิด Terminal บน Mac:</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">วิธีเปิด Terminal</span></div>
+        <pre><span class="cmd">⌘ Cmd + Space</span>  <span class="comment">← กดสองปุ่มพร้อมกัน</span>
+พิมพ์คำว่า  <span class="str">Terminal</span>  แล้วกด Enter</pre>
+      </div>
+      <div class="check">✅ หน้าต่างสีดำหรือขาวที่มีตัวอักษรเล็กๆ เปิดขึ้นมา — นั่นคือ Terminal แล้วครับ</div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num">2</div>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-right">
+      <div class="step-title">📦 ติดตั้ง uv</div>
+      <div class="step-subtitle">ตัวช่วยติดตั้งโปรแกรม — ทำแค่ครั้งเดียว</div>
+
+      <div class="plain-box">
+        <span class="plain-label">💬 uv คืออะไร?</span>
+        <strong>uv</strong> เปรียบเหมือน "ตัวติดตั้ง App" พื้นฐานที่ต้องมีก่อน — คุณไม่ต้องเปิดหรือใช้งาน uv โดยตรง แต่โปรแกรมในขั้นต่อไปต้องการมัน เหมือนกับที่เราต้องติดตั้ง Java ก่อนจะเปิดโปรแกรมบางตัวได้
+      </div>
+
+      <div class="step-desc">คัดลอกคำสั่งด้านล่างทั้งบรรทัด → วางใน Terminal → กด Enter:</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Terminal — วางคำสั่ง แล้วกด Enter</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cmd">curl -LsSf https://astral.sh/uv/install.sh | sh</span></pre>
+      </div>
+      <div class="info-box">
+        💡 <strong>สำคัญมาก:</strong> หลังจากคำสั่งรันเสร็จแล้ว ให้ <strong>ปิด Terminal แล้วเปิดใหม่</strong><br>
+        (กด ⌘ Cmd + Q เพื่อปิด → แล้วเปิด Terminal ใหม่ตามวิธีใน Step 1)
+      </div>
+      <div class="check">✅ ตรวจสอบ: พิมพ์ <code>uv --version</code> แล้วกด Enter — ควรเห็นตัวเลขเวอร์ชัน เช่น <code>uv 0.5.x</code></div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num">3</div>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-right">
+      <div class="step-title">🔧 ติดตั้ง NotebookLM MCP</div>
+      <div class="step-subtitle">ตัวเชื่อมต่อระหว่าง Claude กับ NotebookLM</div>
+
+      <div class="plain-box">
+        <span class="plain-label">💬 MCP คืออะไร?</span>
+        <strong>MCP</strong> คือ "ปลั๊กอิน" หรือ "ข้อต่อ" ที่ทำให้ Claude รู้จักโปรแกรมภายนอกได้ — ในที่นี้คือทำให้ Claude คุยกับ NotebookLM ได้โดยตรง เหมือนการลง extension เพิ่มความสามารถให้ browser
+      </div>
+
+      <div class="step-desc">คัดลอกคำสั่งนี้ → วางใน Terminal (ที่เพิ่งเปิดใหม่) → กด Enter:</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Terminal — วางคำสั่ง แล้วกด Enter</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cmd">uv tool install notebooklm-mcp-cli</span></pre>
+      </div>
+      <div class="check">✅ ตรวจสอบ: ควรเห็นข้อความว่า <code>Installed 2 executables: nlm, notebooklm-mcp</code></div>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num">4</div>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-right">
+      <div class="step-title">🔑 Login เข้า Google</div>
+      <div class="step-subtitle">มอบสิทธิ์ให้ Claude เข้าถึง NotebookLM ของคุณ</div>
+
+      <div class="plain-box">
+        <span class="plain-label">💬 ทำไมต้อง login ผ่าน Terminal?</span>
+        เหมือนการ "เซ็นใบยินยอม" ให้ Claude อ่าน notebook แทนคุณได้ — คำสั่งนี้จะเปิด Browser ขึ้นมาให้คุณ login Google ตามปกติเลย แค่ครั้งเดียว จากนั้นระบบจะจำไว้ประมาณ 2–4 สัปดาห์
+      </div>
+
+      <div class="step-desc">พิมพ์คำสั่งนี้แล้วกด Enter — Chrome จะเปิดขึ้นมาให้ login:</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Terminal — วางคำสั่ง แล้วกด Enter</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cmd">nlm login</span></pre>
+      </div>
+
+      <details>
+        <summary>⚠️ ถ้าเจอ error "Cannot connect to browser on port 9222" — คลิกเพื่อดูวิธีแก้</summary>
+        <div class="details-body">
+          เกิดจาก Chrome ต้องเปิดในโหมดพิเศษก่อน ทำดังนี้:<br><br>
+          <strong>1.</strong> ปิด Chrome ทั้งหมดก่อน (คลิก Chrome ใน Dock แล้วกด ⌘ Cmd + Q)<br><br>
+          <strong>2.</strong> รันคำสั่งนี้ใน Terminal เพื่อเปิด Chrome แบบพิเศษ:<br>
+          <div style="margin:8px 0">
+            <div class="code-block">
+              <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+              <pre><span class="cmd">open -a "Google Chrome" --args --remote-debugging-port=9222</span></pre>
+            </div>
+          </div>
+          <strong>3.</strong> Login Google Account ใน Chrome ที่เปิดขึ้นมา<br>
+          <strong>4.</strong> กลับมา Terminal แล้วรัน <code>nlm login</code> อีกครั้ง
+        </div>
+      </details>
+
+      <div class="check">✅ ตรวจสอบ: ควรเห็นข้อความ <code>Successfully authenticated!</code> พร้อม email ของคุณ</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">ส่วนที่ 2 — ตั้งค่า Claude Desktop</div>
+
+  <!-- Step 5 -->
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num">5</div>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-right">
+      <div class="step-title">📄 แก้ไขไฟล์ตั้งค่าของ Claude</div>
+      <div class="step-subtitle">บอก Claude ว่าให้เชื่อมต่อกับ NotebookLM</div>
+
+      <div class="plain-box">
+        <span class="plain-label">💬 ไฟล์ config และ JSON คืออะไร?</span>
+        เหมือน "ใบสั่งยา" หรือ "คำสั่งการ" ของโปรแกรม — เป็นไฟล์ข้อความที่บอกว่าโปรแกรมควรทำงานอย่างไร เราจะเพิ่มชื่อ NotebookLM เข้าไปในรายการ "โปรแกรมที่ Claude ได้รับอนุญาตให้เชื่อมต่อ"
+      </div>
+
+      <div class="step-desc"><strong>5.1</strong> ก่อนอื่น ให้หา "ที่อยู่" ของโปรแกรมบนเครื่องคุณก่อน:</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Terminal — หา path ของโปรแกรม</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cmd">which notebooklm-mcp</span></pre>
+      </div>
+
+      <div class="plain-box" style="margin-top:8px">
+        <span class="plain-label">💬 Path คืออะไร?</span>
+        <strong>Path</strong> คือ "ที่อยู่" ของไฟล์บนเครื่อง เหมือนที่อยู่บ้านที่บอกว่าไฟล์อยู่ใน folder ไหน เช่น <code>/Users/wirun/.local/bin/notebooklm-mcp</code> — เราต้องนำ path นี้ไปใส่ในไฟล์ตั้งค่าเพื่อบอก Claude ว่าโปรแกรมอยู่ที่ไหน
+      </div>
+
+      <div class="step-desc" style="margin-top:14px"><strong>5.2</strong> เปิด folder ที่เก็บไฟล์ตั้งค่าของ Claude:</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Terminal — เปิด folder</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><span class="cmd">open ~/Library/Application\ Support/Claude/</span></pre>
+      </div>
+      <div class="step-desc" style="margin-top:8px">
+        Finder จะเปิดขึ้นมา ให้ดับเบิลคลิกเปิดไฟล์ <code>claude_desktop_config.json</code><br>
+        แนะนำใช้ <strong>VS Code</strong> หรือ <strong>TextEdit</strong><br>
+        <span style="color:var(--yellow); font-size:12px">⚠️ ถ้าใช้ TextEdit: กด Format → Make Plain Text ก่อนแก้ไข</span>
+      </div>
+
+      <div class="step-desc" style="margin-top:16px">
+        <strong>5.3</strong> แทนที่เนื้อหาทั้งหมดในไฟล์ด้วย JSON ด้านล่าง<br>
+        <span style="color:var(--yellow)">⚠️ เปลี่ยน <code>/Users/yourname/.local/bin/notebooklm-mcp</code> เป็น path จริงที่ได้จากขั้นตอน 5.1</span>
+      </div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">claude_desktop_config.json — เนื้อหาทั้งหมด</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre>{
+  <span class="key">"mcpServers"</span>: {
+    <span class="key">"notebooklm-mcp"</span>: {
+      <span class="key">"command"</span>: <span class="str">"/Users/yourname/.local/bin/notebooklm-mcp"</span>
+    }
+  },
+  <span class="key">"preferences"</span>: {
+    <span class="comment">// ถ้ามีข้อมูลเดิมอยู่แล้ว ให้คงไว้ตามเดิม ไม่ต้องลบ</span>
+  }
+}</pre>
+      </div>
+      <div class="json-note">💡 ถ้าไฟล์เดิมมีข้อมูลใน <code>preferences</code> อยู่แล้ว <span>ให้คงเนื้อหาเดิมไว้ แค่เพิ่ม block mcpServers เข้าไปด้านบน</span></div>
+    </div>
+  </div>
+
+  <!-- Step 6 -->
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num">6</div>
+    </div>
+    <div class="step-right">
+      <div class="step-title">🔄 ปิด-เปิด Claude Desktop ใหม่</div>
+      <div class="step-subtitle">เพื่อให้ Claude อ่านการตั้งค่าที่เพิ่งแก้ไข</div>
+
+      <div class="plain-box">
+        <span class="plain-label">💬 ทำไมต้องปิดให้สนิท ไม่ใช่แค่ซ่อนหน้าต่าง?</span>
+        บน Mac การกดปุ่ม × แดงแค่ "ซ่อน" หน้าต่าง แต่โปรแกรมยังทำงานอยู่เบื้องหลัง — เหมือนกับล็อคหน้าห้องตรวจแต่หมอยังอยู่ในนั้น ต้องกด <strong>⌘ Cmd + Q</strong> เพื่อ "ปิดโปรแกรมจริงๆ" ก่อน แล้วเปิดใหม่ถึงจะอ่านการตั้งค่าใหม่ได้
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Keyboard Shortcut</span></div>
+        <pre><span class="cmd">⌘ Cmd + Q</span>  <span class="comment">← กดขณะ Claude Desktop เปิดอยู่ เพื่อปิดสนิท</span></pre>
+      </div>
+      <div class="step-desc" style="margin-top:8px">จากนั้นเปิด Claude Desktop ขึ้นมาใหม่ตามปกติ</div>
+
+      <div class="info-box">
+        📍 <strong>ตรวจสอบว่าสำเร็จ:</strong> เปิด Claude Desktop → ไปที่ <strong>Settings → Connectors</strong><br>
+        ควรเห็น "<strong>notebooklm</strong>" ปรากฏอยู่ในรายการ แสดงว่าเชื่อมต่อสำเร็จแล้ว ✓
+      </div>
+    </div>
+  </div>
+
+  <!-- Success -->
+  <div class="success-card">
+    <div class="big-icon">🎉</div>
+    <h3>พร้อมใช้งานแล้ว!</h3>
+    <p>
+      ตอนนี้ Claude สามารถเข้าถึง NotebookLM ของคุณได้โดยตรงแล้ว<br>
+      ลองพิมพ์ใน Claude ดูครับ:<br>
+      <code style="background:#EAF5EE; color:#1A4A30; border:1px solid #A8D8BC; display:inline-block; margin-top:10px; padding:7px 14px; border-radius:8px; font-size:13px; font-family:'IBM Plex Mono',monospace">
+        "แสดง notebook ทั้งหมดของฉันใน NotebookLM"
+      </code><br>
+      <span style="font-size:13px; color:var(--text-sec); display:block; margin-top:6px">หรือภาษาอังกฤษ: "List all my NotebookLM notebooks"</span>
+    </p>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-label">แก้ปัญหาที่พบบ่อย</div>
+
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num" style="color:var(--red); border-color:#E8AAAA; background:#FDF0F0">!</div>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-right">
+      <div class="step-title" style="font-size:14px">🔴 Claude แสดง "MCP Error" หรือ "Server disconnected"</div>
+      <div class="step-desc">มักเกิดจาก "ที่อยู่" ของโปรแกรมใน config ไม่ตรงกับที่ติดตั้งจริง ให้ตรวจสอบ path ใหม่:</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmd">which notebooklm-mcp</span></pre>
+      </div>
+      <div class="step-desc" style="margin-top:6px">นำ path ที่ได้ไปอัปเดตในไฟล์ config (ขั้นตอน 5.3) แล้ว Restart Claude Desktop</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num" style="color:var(--red); border-color:#E8AAAA; background:#FDF0F0">!</div>
+      <div class="step-line"></div>
+    </div>
+    <div class="step-right">
+      <div class="step-title" style="font-size:14px">🔴 Claude เข้า NotebookLM ไม่ได้ — Login หมดอายุ</div>
+      <div class="step-desc">สิทธิ์ Google จะหมดอายุทุก 2–4 สัปดาห์ เหมือน "session timeout" ของระบบโรงพยาบาล — แก้ได้ง่ายๆ โดย login ใหม่:</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmd">nlm login</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-left">
+      <div class="step-num" style="color:var(--red); border-color:#E8AAAA; background:#FDF0F0">!</div>
+    </div>
+    <div class="step-right">
+      <div class="step-title" style="font-size:14px">🔴 Terminal บอกว่า "command not found"</div>
+      <div class="step-desc">แปลว่าโปรแกรมยังไม่ได้ติดตั้ง หรือ Terminal หน้าต่างเก่ายังจำไม่ได้ ให้ install ใหม่แล้วเปิด Terminal ใหม่:</div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><span class="cmd">uv tool install notebooklm-mcp-cli</span></pre>
+      </div>
+      <div class="step-desc" style="margin-top:6px">จากนั้นปิด Terminal แล้วเปิดใหม่อีกครั้ง</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== USE CASE SECTION ===== -->
+<div class="container" style="padding-top:0">
+
+  <div class="divider"></div>
+
+  <!-- Intro use case -->
+  <div style="text-align:center; margin-bottom:36px">
+    <div class="badge" style="margin-bottom:16px">หลังตั้งค่าเสร็จแล้ว — ทำอะไรได้บ้าง?</div>
+    <h2 style="font-size:clamp(22px,4vw,34px); font-weight:800; color:var(--text); margin-bottom:12px">ประโยชน์ที่คุณได้รับ<br>จากการเชื่อมต่อนี้</h2>
+    <p style="color:var(--text-sec); font-size:15px; max-width:500px; margin:0 auto">NotebookLM เก็บข้อมูลของคุณ — Claude คิดวิเคราะห์ — MCP เชื่อมทั้งสองเข้าด้วยกัน<br>ผลลัพธ์คือ workflow ที่ไม่ต้องเปิดหลาย tab อีกต่อไป</p>
+  </div>
+
+  <!-- Core concept box -->
+  <div style="background:#FBF6F0; border:1px solid #DDD0C0; border-radius:16px; padding:24px 28px; margin-bottom:32px">
+    <div style="font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent2); margin-bottom:14px">💡 แนวคิดหลัก</div>
+    <div style="display:grid; grid-template-columns:1fr 40px 1fr 40px 1fr; gap:0; align-items:center; text-align:center">
+      <div style="background:#EDE6DB; border:1px solid #CEC0AE; border-radius:12px; padding:16px 12px">
+        <div style="font-size:24px; margin-bottom:8px">📚</div>
+        <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:4px">NotebookLM</div>
+        <div style="font-size:12px; color:var(--text-sec)">เก็บเอกสารของคุณ ตอบด้วย<br>ข้อมูลที่มีการอ้างอิงต้นทาง</div>
+      </div>
+      <div style="font-size:20px; color:var(--accent2); font-weight:700">+</div>
+      <div style="background:#EDE6DB; border:1px solid #CEC0AE; border-radius:12px; padding:16px 12px">
+        <div style="font-size:24px; margin-bottom:8px">🧠</div>
+        <div style="font-size:12px; font-weight:700; color:var(--accent2); margin-bottom:4px">Claude</div>
+        <div style="font-size:12px; color:var(--text-sec)">คิดวิเคราะห์ สังเคราะห์<br>และเขียนได้อย่างลื่นไหล</div>
+      </div>
+      <div style="font-size:20px; color:var(--accent2); font-weight:700">=</div>
+      <div style="background:#EAF5EE; border:1px solid #B8DECA; border-radius:12px; padding:16px 12px">
+        <div style="font-size:24px; margin-bottom:8px">⚡</div>
+        <div style="font-size:12px; font-weight:700; color:var(--green); margin-bottom:4px">MCP Integration</div>
+        <div style="font-size:12px; color:#1E5E3A">ทำทั้งสองอย่างได้จาก<br>chat เดียว ไม่ต้องสลับ tab</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">กลุ่มที่ 1 — บุคลากรทางการแพทย์</div>
+
+  <!-- Use case cards for healthcare -->
+  <div style="display:grid; gap:14px; margin-bottom:32px">
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--accent)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">💊</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">เภสัชกร — ฐานข้อมูลยาส่วนตัว</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">อัปโหลด MIMS, ประกาศ อย., formulary ของโรงพยาบาลเข้า NotebookLM แล้วถาม Claude ผ่าน MCP ได้ทันทีจากหน้าจอเดียว — ไม่ต้องเปิดหลายหน้า ไม่ต้อง copy-paste</div>
+          <div style="background:#EEF3FB; border:1px solid #B8CEEC; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#1A3A6A">
+            <strong style="color:#1A3A6A">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "ยา warfarin และ aspirin มีปฏิกิริยากันอย่างไร? อ้างอิงจากข้อมูลใน notebook ของฉัน"<br>
+            "ปรับขนาดยา metformin อย่างไรในผู้ป่วยที่มี eGFR 45 ml/min?"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--accent2)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">🩺</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">แพทย์ — แนวทางเวชปฏิบัติที่ค้นหาได้ทันที</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">เก็บ clinical guidelines ตามสาขาเฉพาะทางไว้ใน notebook แยกกัน เช่น DM, HT, CAD จากนั้นให้ Claude สืบค้นข้ามหลาย notebook พร้อมกันเพื่อสรุปแนวทางดูแลผู้ป่วยที่มีหลายโรคร่วม</div>
+          <div style="background:#F5F0FA; border:1px solid #CBBCEA; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#3A2260">
+            <strong style="color:#3A2260">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "ผู้ป่วยเป็น DM + CKD + HF ควรหลีกเลี่ยงยาใดบ้าง? ดึงข้อมูลจาก notebook ทั้ง 3 ให้ด้วย"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--green)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">👩‍⚕️</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">พยาบาล — สื่อการสอนและ protocol หน่วย</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">อัปโหลด nursing protocol และ care guideline ของหอผู้ป่วย แล้วให้ Claude สร้างสื่อ patient education ภาษาไทย, ชุดคำถามฝึกอบรมสำหรับน้องใหม่, หรือ checklist การดูแลผู้ป่วยโดยอัตโนมัติ</div>
+          <div style="background:#EAF5EE; border:1px solid #A8D8BC; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#1A4A30">
+            <strong style="color:#1A4A30">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "สร้างแผ่นพับ patient education เรื่องการดูแลแผล pressure ulcer ภาษาไทย ระดับ ม.3 เข้าใจได้ อ้างอิงจาก protocol ใน notebook"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--yellow)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">📄</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">บุคลากรทุกสาขา — ย่อยเอกสารกฎหมายและนโยบาย</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">อัปโหลดเอกสารราชการขนาดใหญ่ เช่น ประกาศกระทรวง พ.ร.บ.ยา หรือแนวทางจาก สปสช. แล้วถามเฉพาะส่วนที่ต้องการได้ทันที — ไม่ต้องอ่านทั้ง 200 หน้า</div>
+          <div style="background:#FEF3E0; border:1px solid #E8C878; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#5A3A08">
+            <strong style="color:#5A3A08">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "ประกาศ อย. ฉบับนี้กระทบขั้นตอนการขออนุญาตนำเข้ายาอย่างไร? สรุปให้เป็นข้อๆ"
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-label">กลุ่มที่ 2 — นักวิจัยและวิชาการ</div>
+
+  <div style="display:grid; gap:14px; margin-bottom:32px">
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--accent)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">🔬</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">สืบค้นวรรณกรรม (Literature Review) ได้เร็วขึ้น 10x</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">อัปโหลด PDF งานวิจัย 20–50 บทความเข้า NotebookLM จากนั้นให้ Claude สรุปประเด็นหลัก, หาความขัดแย้งระหว่างการศึกษา, และจัดกลุ่มตาม methodology — งานที่ปกติใช้เวลาหลายวัน ลดเหลือไม่กี่ชั่วโมง</div>
+          <div style="background:#EEF3FB; border:1px solid #B8CEEC; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#1A3A6A">
+            <strong style="color:#1A3A6A">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "อ่านบทความทั้งหมดใน notebook แล้วสรุปว่างานวิจัยกลุ่มไหน support และกลุ่มไหน contradict สมมติฐานของฉัน"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--accent2)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">🎙️</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">สร้าง Podcast บทความวิจัย ภาษาไทย</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">NotebookLM รองรับ Audio Overview ภาษาไทยแล้ว — อัปโหลดบทความวิจัยยาก ๆ แล้วให้ระบบสร้าง podcast สรุปสองผู้ดำเนินรายการภาษาไทย เพื่อฟังระหว่างเดินทาง ออกกำลังกาย หรือเปิดให้นักศึกษาฟัง</div>
+          <div style="background:#F5F0FA; border:1px solid #CBBCEA; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#3A2260">
+            <strong style="color:#3A2260">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "สร้าง podcast overview จาก notebook งานวิจัย RPA ในร้านยาของฉัน แบบ deep dive และตั้ง output เป็นภาษาไทย"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--green)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">📊</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">เขียนบทความ / รายงานจากงานวิจัยที่มีอ้างอิง</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">ให้ Claude ดึงข้อมูลจาก NotebookLM (source-grounded, ลด hallucination) มาเป็น "วัตถุดิบ" จากนั้นใช้ความสามารถในการเขียนของ Claude สรุปเป็นร่างบทความ รายงาน หรือ manuscript พร้อม citation ในขั้นตอนเดียว</div>
+          <div style="background:#EAF5EE; border:1px solid #A8D8BC; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#1A4A30">
+            <strong style="color:#1A4A30">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "ดึงหลักฐานเชิงประจักษ์จาก notebook ทั้งหมด แล้วเขียนร่าง Introduction ของบทความวิจัยเกี่ยวกับ RPA ในร้านยาชุมชนให้ฉัน"
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-label">กลุ่มที่ 3 — นักธุรกิจและองค์กร</div>
+
+  <div style="display:grid; gap:14px; margin-bottom:32px">
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--accent)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">🏢</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">Knowledge Base ขององค์กร — ถามได้เหมือนถาม HR</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">อัปโหลด SOP, policy, คู่มือพนักงาน เข้า NotebookLM แล้วให้พนักงานใหม่ถามผ่าน Claude ได้เลย แทนที่จะต้องค้นหาเอกสารเอง หรือรอถามหัวหน้า — ตอบจากข้อมูลจริงขององค์กร ไม่ใช่ AI คาดเดา</div>
+          <div style="background:#EEF3FB; border:1px solid #B8CEEC; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#1A3A6A">
+            <strong style="color:#1A3A6A">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "ขั้นตอนการลาป่วยของบริษัทเราเป็นอย่างไร? และต้องยื่นเอกสารอะไรบ้างถ้าลาเกิน 3 วัน?"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:14px; padding:20px 22px; border-left:3px solid var(--accent2)">
+      <div style="display:flex; align-items:flex-start; gap:14px">
+        <div style="font-size:28px; flex-shrink:0">⚙️</div>
+        <div>
+          <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px">Automation — จาก URL หรือ PDF สู่ Podcast อัตโนมัติ</div>
+          <div style="font-size:14px; color:var(--text-sec); line-height:1.75; margin-bottom:10px">ด้วย MCP สามารถสั่งงาน Claude ให้ครบ pipeline ในคำสั่งเดียว เช่น "เพิ่ม URL 5 อันนี้ใน notebook → query สรุปทั้งหมด → สร้าง podcast overview → สร้าง infographic" โดยไม่ต้องคลิกในเว็บไซต์เลย</div>
+          <div style="background:#F5F0FA; border:1px solid #CBBCEA; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#3A2260">
+            <strong style="color:#3A2260">ตัวอย่างคำถามที่พิมพ์ใน Claude:</strong><br>
+            "เพิ่มลิงก์เหล่านี้เข้า notebook 'ข่าว AI สัปดาห์นี้' แล้วสร้าง audio overview ภาษาไทย แบบ concise สำหรับฟังระหว่างเดินทาง"
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Comparison table -->
+  <div class="divider"></div>
+  <div class="section-label">เปรียบเทียบ — ใช้ NotebookLM เดี่ยว vs เชื่อมกับ Claude</div>
+
+  <div style="overflow-x:auto; margin-bottom:32px">
+    <table style="width:100%; border-collapse:collapse; font-size:13px">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:10px 14px; background:var(--surface2); border:1px solid var(--border); color:#3A2E22; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; width:36%">ความสามารถ</th>
+          <th style="text-align:center; padding:10px 14px; background:var(--surface2); border:1px solid var(--border); color:#3A2E22; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; width:32%">NotebookLM เดี่ยว</th>
+          <th style="text-align:center; padding:10px 14px; background:#EAF5EE; border:1px solid #A8D8BC; color:#1A4A30; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; width:32%">Claude + MCP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:10px 14px; border:1px solid var(--border); color:var(--text)">ถามข้อมูลจาก notebook</td>
+          <td style="padding:10px 14px; border:1px solid var(--border); text-align:center; color:var(--text-sec); font-weight:500">✅ ผ่านเว็บเท่านั้น</td>
+          <td style="padding:10px 14px; border:1px solid #A8D8BC; background:#F4FBF6; text-align:center; color:#1A4A30; font-weight:500">✅ จาก Claude chat โดยตรง</td>
+        </tr>
+        <tr style="background:#FAFAFA">
+          <td style="padding:10px 14px; border:1px solid var(--border); color:var(--text)">ข้ามหลาย notebook พร้อมกัน</td>
+          <td style="padding:10px 14px; border:1px solid var(--border); text-align:center; color:var(--red); font-weight:500">❌ ต้องเปิดแยกกัน</td>
+          <td style="padding:10px 14px; border:1px solid #A8D8BC; background:#F4FBF6; text-align:center; color:#1A4A30; font-weight:500">✅ Claude query ข้ามทั้งหมดได้</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 14px; border:1px solid var(--border); color:var(--text)">รวมกับความรู้ภายนอก</td>
+          <td style="padding:10px 14px; border:1px solid var(--border); text-align:center; color:var(--red); font-weight:500">❌ ตอบจากเอกสารที่อัปโหลดเท่านั้น</td>
+          <td style="padding:10px 14px; border:1px solid #A8D8BC; background:#F4FBF6; text-align:center; color:#1A4A30; font-weight:500">✅ Claude รวม NotebookLM + web search</td>
+        </tr>
+        <tr style="background:#FAFAFA">
+          <td style="padding:10px 14px; border:1px solid var(--border); color:var(--text)">สร้าง Podcast / Infographic</td>
+          <td style="padding:10px 14px; border:1px solid var(--border); text-align:center; color:var(--text-sec)">✅ คลิกเองทีละอัน</td>
+          <td style="padding:10px 14px; border:1px solid #A8D8BC; background:#F4FBF6; text-align:center; color:#1A4A30; font-weight:500">✅ สั่งจาก Claude ในประโยคเดียว</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 14px; border:1px solid var(--border); color:var(--text)">Automation / Pipeline</td>
+          <td style="padding:10px 14px; border:1px solid var(--border); text-align:center; color:var(--red); font-weight:500">❌ ไม่มี</td>
+          <td style="padding:10px 14px; border:1px solid #A8D8BC; background:#F4FBF6; text-align:center; color:#1A4A30; font-weight:500">✅ เพิ่ม URL → query → สร้าง content ในคำสั่งเดียว</td>
+        </tr>
+        <tr style="background:#FAFAFA">
+          <td style="padding:10px 14px; border:1px solid var(--border); color:var(--text)">คุณภาพการวิเคราะห์และเขียน</td>
+          <td style="padding:10px 14px; border:1px solid var(--border); text-align:center; color:var(--text-sec)">⚠️ Gemini (ดี)</td>
+          <td style="padding:10px 14px; border:1px solid #A8D8BC; background:#F4FBF6; text-align:center; color:#1A4A30; font-weight:500">✅ Claude วิเคราะห์เชิงลึก + เขียนได้ดีกว่า</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Warning / caveat -->
+  <div style="background:#FDF5F5; border:1px solid #E8C0C0; border-radius:14px; padding:20px 24px; margin-bottom:16px">
+    <div style="font-size:12px; font-weight:700; color:var(--red); letter-spacing:0.05em; text-transform:uppercase; margin-bottom:12px">⚠️ ข้อควรระวังสำคัญ</div>
+    <div style="display:grid; gap:10px; font-size:14px; color:#5A2A2A; line-height:1.75">
+      <div>🔴 <strong style="color:#8A1A1A">ห้ามอัปโหลดข้อมูลผู้ป่วย</strong> — ไม่มี HIPAA/PDPA compliance ใดๆ ในระบบนี้ ใช้เฉพาะกับข้อมูลสาธารณะ เช่น guidelines, บทความวิจัยที่เผยแพร่แล้ว, ประกาศราชการ</div>
+      <div>🔴 <strong style="color:#8A1A1A">เป็น unofficial tool</strong> — Google ไม่ได้เปิด API อย่างเป็นทางการ อาจหยุดทำงานได้ทุกเมื่อหาก Google อัปเดตระบบ</div>
+      <div>🔴 <strong style="color:#8A1A1A">ยืนยันทุกคำตอบกับแหล่งต้นฉบับ</strong> — AI ทุกตัวยังมีโอกาสผิดพลาด อย่านำไปใช้กับผู้ป่วยโดยตรงโดยไม่ตรวจสอบซ้ำ</div>
+      <div>🟡 <strong style="color:#7A4A08">Free tier มีขีดจำกัด</strong> — query ได้ 50 ครั้ง/วัน, Audio Overview 3 อัน/วัน ถ้าใช้มากอาจต้องอัปเกรดเป็น NotebookLM Plus</div>
+    </div>
+  </div>
+
+</div>
+<!-- ===== END USE CASE SECTION ===== -->
+
+<footer>
+  NotebookLM MCP · Mac Setup Guide ฉบับบุคลากรทางการแพทย์<br>
+  จัดทำโดย <strong>ดร.ภก. วิรุณ เวชศิริ</strong> · Pharm Connection (Thailand)
+</footer>
+
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
